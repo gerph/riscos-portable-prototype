@@ -8,6 +8,28 @@ for the power management and system control functions on portable
 devices, together with monitoring of the charging and battery management
 functions.
 
+## Where it fits
+
+The portable API describes operations such as charging and battery state.
+The implementation layer supplies board-dependent behaviour behind those
+operations.
+
+```mermaid
+flowchart LR
+    client["Portable-aware system software"] -->|calls| component["Portable prototype"]
+    component -->|uses| provider["Platform power-management implementation"]
+```
+
+- [prminxml/portable.xml](prminxml/portable.xml)
+- [h/portable](h/portable)
+- [c/impl](c/impl)
+
+See the [HWSupport overview](https://gitlab.gerph.org/riscos/riscos/-/tree/master/Sources/HWSupport) for related components.
+
+## Related repositories
+
+- [Portable](https://gitlab.gerph.org/riscos/portable)
+
 ## Background
 
 During the Select development one of the longer term goals was to allow
