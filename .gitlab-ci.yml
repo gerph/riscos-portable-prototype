@@ -24,6 +24,30 @@ variables:
   dependencies: []
 
 
+#### Tests ####
+# Build the module and its tests here, with the libraries of the RISC OS Build
+# Environment, then load and test them on the build service, as described in
+# .robuild.yaml. This is before the build, so that a module which fails is not
+# published.
+test-riscos:
+  stage: test
+  timeout: 15 minutes
+  script:
+    # Export to a directory of our own, and look there first
+    - export EXPORTS_DIR="$(mktemp -d)"
+    - mkdir -p "$EXPORTS_DIR/Lib" "$EXPORTS_DIR/C"
+    - export C="$EXPORTS_DIR/Lib/,$EXPORTS_DIR/C/,$C"
+    - riscos-amu -f Makefile export
+    - riscos-amu -f Makefile ram
+    - riscos-build-run * .robuild.yaml --timeout 600 --return-to test-output
+  artifacts:
+    when: always
+    paths:
+      - test-output*
+      - rm32
+  tags:
+    - robe
+
 #### Exports ####
 export-headers-riscos:
   <<: *common
@@ -54,42 +78,8 @@ build-modules-riscos:
       ci/build.sh ram $upload
 
 
-build-module-riscos-service:
-  stage: build
-  script:
-    # Fetch the build client
-    - curl -s -L -o riscos-build-online https://github.com/gerph/robuild-client/releases/download/v0.05/riscos-build-online && chmod +x riscos-build-online
-
-    # Zip up the source to send to robuild
-    - zip -q9r /tmp/source-archive.zip * .robuild.yaml
-
-    # Send the archive file to build service
-    - ./riscos-build-online -i /tmp/source-archive.zip -a off -t 60 -o /tmp/built
-
-    # Rename the file we got
-    - |
-      if [[ -f VersionNum ]] ; then
-          version=$(sed '/MajorVersion / ! d ; s/.*MajorVersion *"\(.*\)"/\1/' VersionNum)
-      else
-          version=$(git rev-parse --short HEAD)
-      fi
-      echo "This is version: $version"
-      if [ -f /tmp/built,a91 ] ; then
-          cp /tmp/built,a91 "PortablePrototype-$version.zip"
-      else
-          echo "No archive was built?"
-          exit 1
-      fi
-
-  artifacts:
-    when: always
-    paths:
-      - "PortablePrototype-*.zip"
-
-  tags:
-    - linux
-
 #### Stages to execute ####
 stages:
+  - test
   - export
   - build
