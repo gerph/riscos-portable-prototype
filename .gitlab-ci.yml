@@ -35,7 +35,11 @@ export-libs-riscos:
   <<: *common
   stage: export
   script:
-    - ci/build.sh libs --upload
+    # Only the default branch publishes the build; other branches just build.
+    - |
+      upload=
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ] ; then upload=--upload ; fi
+      ci/build.sh libs $upload
 
 
 #### Builds ####
@@ -43,7 +47,11 @@ build-modules-riscos:
   <<: *common
   stage: build
   script:
-    - ci/build.sh ram --upload
+    # Only the default branch publishes the build; other branches just build.
+    - |
+      upload=
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ] ; then upload=--upload ; fi
+      ci/build.sh ram $upload
 
 
 build-module-riscos-service:
